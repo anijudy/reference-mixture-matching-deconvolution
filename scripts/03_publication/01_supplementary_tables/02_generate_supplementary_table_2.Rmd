@@ -1,0 +1,196 @@
+---
+title: "Supp Table 1"
+output: html_document
+date: "2025-10-08"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(table1)
+library(openxlsx)
+library(here)
+```
+
+# Goal
+
+- We want to make a Table 1 for N, age, number of cells in different cell types, and cell type proportions.
+- We want to have three columns, overall, scReference and Simulated Mixtures. Each column is separated by Managed and Lupus status.
+
+Reference: 250527_LupusData
+
+However, since we don't care about the original data, we can just leverage the subset h5ad files made for MuSiC.
+
+Copied from 251008_SuppTable2.Rmd.
+
+
+# Data
+
+```{r}
+sample_info <- read.csv(here("../../data/lupus/lupus_subset.csv"))
+
+sample_info <- sample_info %>%
+  filter(B != 0) %>%
+  select(-ends_with("prop"), -Progen, -PB) %>%
+  mutate(total_cells = rowSums(select(., B:T8), na.rm = TRUE))
+
+managed_samples <- sample_info %>%
+  filter(disease_state == "managed")
+
+normal_samples <- sample_info %>%
+  filter(disease_state == "na")
+```
+
+```{r}
+summary(normal_samples$age)
+```
+
+```{r}
+summary(managed_samples$age)
+```
+
+
+```{r}
+summary_stat <- function(x) {
+  sprintf("%.3f [%.3f, %.3f]",
+          median(x, na.rm = TRUE),
+          min(x, na.rm = TRUE),
+          max(x, na.rm = TRUE))
+}
+summary_stat_one <- function(x) {
+  sprintf("%.1f [%.1f, %.1f]",
+          round(median(x, na.rm = TRUE)),
+          min(x, na.rm = TRUE),
+          max(x, na.rm = TRUE))
+}
+summary_stat_int <- function(x) {
+  sprintf("%d [%d, %d]",
+          round(median(x, na.rm = TRUE)),
+          min(x, na.rm = TRUE),
+          max(x, na.rm = TRUE))
+}
+```
+
+```{r}
+cell_types <- c("B", "NK", "Prolif", "T4", "T8",
+                "cDC", "cM", "ncM", "pDC")
+```
+
+```{r}
+sample_info <- sample_info %>%
+  mutate(across(all_of(cell_types),
+                ~ . / total_cells,
+                .names = "{.col}_prop"))
+```
+
+```{r}
+sample_info <- sample_info %>%
+  mutate(group = case_when(
+    disease_state == "managed" ~ "Lupus",
+    disease_state == "na" ~ "Normal"
+  ))
+```
+
+```{r}
+age_summary <- sample_info %>%
+  group_by(group) %>%
+  summarise(age = summary_stat_one(age),
+            .groups = "drop") %>%
+  pivot_wider(names_from = group, values_from = age)
+
+age_overall <- summary_stat_one(sample_info$age)
+
+age_row <- tibble(
+  Variable = "age",
+  Overall = age_overall
+) %>%
+  bind_cols(age_summary)
+```
+
+```{r}
+freq_summary <- sample_info %>%
+  group_by(group) %>%
+  summarise(across(all_of(cell_types), summary_stat_one),
+            .groups = "drop") %>%
+  pivot_longer(-group, names_to = "Variable", values_to = "value") %>%
+  pivot_wider(names_from = group, values_from = value)
+
+freq_overall <- sample_info %>%
+  summarise(across(all_of(cell_types), summary_stat_one)) %>%
+  pivot_longer(everything(), names_to = "Variable", values_to = "Overall")
+```
+
+```{r}
+freq_table <- freq_overall %>%
+  left_join(freq_summary, by = "Variable")
+```
+
+```{r}
+prop_cols <- paste0(cell_types, "_prop")
+
+prop_summary <- sample_info %>%
+  group_by(group) %>%
+  summarise(across(all_of(prop_cols), summary_stat),
+            .groups = "drop") %>%
+  pivot_longer(-group, names_to = "Variable", values_to = "value") %>%
+  pivot_wider(names_from = group, values_from = value)
+
+prop_overall <- sample_info %>%
+  summarise(across(all_of(prop_cols), summary_stat)) %>%
+  pivot_longer(everything(), names_to = "Variable", values_to = "Overall")
+```
+
+
+```{r}
+prop_overall$Variable <- gsub("_prop", "", prop_overall$Variable)
+prop_summary$Variable <- gsub("_prop", "", prop_summary$Variable)
+
+prop_table <- prop_overall %>%
+  left_join(prop_summary, by = "Variable")
+```
+
+```{r}
+total_summary <- sample_info %>%
+  group_by(group) %>%
+  summarise(total_cells = summary_stat_int(total_cells),
+            .groups = "drop") %>%
+  pivot_wider(names_from = group, values_from = total_cells)
+
+total_overall <- summary_stat_int(sample_info$total_cells)
+
+total_row <- tibble(
+  Variable = "Total Number of Cells",
+  Overall = total_overall
+) %>%
+  bind_cols(total_summary)
+```
+
+```{r}
+final_table <- bind_rows(
+  age_row,
+  freq_table,
+  prop_table,
+  total_row
+)
+```
+
+```{r}
+n_total <- nrow(sample_info)
+n_normal <- sum(sample_info$group == "Normal")
+n_managed <- sum(sample_info$group == "Lupus")
+
+colnames(final_table) <- c(
+  "",
+  paste0("Overall (N=", n_total, ")"),
+  paste0("Lupus (N=", n_managed, ")"),
+  paste0("Normal (N=", n_normal, ")")
+)
+```
+
+```{r}
+write.csv(final_table, "Final_SuppTable2.csv")
+```
+

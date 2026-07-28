@@ -1,0 +1,275 @@
+---
+title: "Supp Table 1"
+output: html_document
+date: "2025-10-08"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+library(zellkonverter)
+library(SingleCellExperiment)
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(table1)
+library(openxlsx)
+
+project_root <- Sys.getenv("PROJECT_ROOT")
+if (!nzchar(project_root)) stop("Set PROJECT_ROOT before rendering this document.")
+```
+
+# Goal
+
+- We want to make a Table 1 for N, age, number of cells in different cell types, and cell type proportions.
+- We want to have three columns, overall, scReference and Simulated Mixtures. Each column is separated by Managed and Lupus status.
+
+Reference: 250527_LupusData
+
+However, since we don't care about the original data, we can just leverage the subset h5ad files made for MuSiC.
+
+
+# Test: Normal Reference
+
+```{r}
+normal_path <- file.path(project_root, "data", "lupus", "subsets_raw",
+                       "normal_ref.h5ad")
+normal <- readH5AD(normal_path)
+```
+
+
+```{r}
+normal_meta <- as.data.frame(colData(normal))[, c("donor_id",
+                                                  "development_stage",
+                                                  "sex",
+                                                  "self_reported_ethnicity",
+                                                  "disease_state",
+                                                  "author_cell_type")]
+
+normal_meta$age <- as.numeric(substr(normal_meta$development_stage, 1, 2))
+
+summary(normal_meta)
+
+length(levels(normal_meta$donor_id))
+```
+We have 20 donors in normal reference, all female, European.
+
+# Data
+
+```{r}
+normal_path <- file.path(project_root, "data", "lupus", "subsets_raw", "normal_ref.h5ad")
+lupus_path  <- file.path(project_root, "data", "lupus", "subsets_raw", "managed_ref.h5ad")
+sim_n_path  <- file.path(project_root, "data", "lupus", "subsets", "normal_mix.h5ad")
+sim_l_path  <- file.path(project_root, "data", "lupus", "subsets", "managed_mix.h5ad")
+
+normal <- readH5AD(normal_path)
+lupus  <- readH5AD(lupus_path)
+sim_n  <- readH5AD(sim_n_path)
+sim_l  <- readH5AD(sim_l_path)
+```
+
+
+# Donor-Level Info
+
+```{r}
+cols_to_keep <- c("donor_id",
+                  "development_stage",
+                  "sex",
+                  "self_reported_ethnicity",
+                  "disease_state")
+
+level_sum <- function(sce, cols = cols_to_keep) {
+  meta <- as.data.frame(colData(sce))[, cols]
+  meta$age <- as.numeric(substr(meta$development_stage, 1, 2))
+  info <- unique(meta)
+  rownames(info) <- 1:nrow(info)
+  return(info)
+}
+
+data_list <- list(normal, lupus, sim_n, sim_l)
+
+age_list <- lapply(data_list, level_sum)
+```
+
+```{r}
+age_df <- bind_rows(age_list)
+
+age_df$group <- c(rep(c("Normal reference",
+                      "Lupus reference"), each  = 20),
+                  rep(c("Simulated normal",
+                      "Simulated lupus"), each = 40))
+```
+
+
+# Cell-Level Info: Cell Type and Cell Type Proportions
+
+```{r}
+id_col <- "donor_id"          # sample/donor ID
+ct_col <- "author_cell_type"  # cell type
+ds_col <- "disease_state"     # will be the strata (Normal vs Lupus)
+
+# Helper Function
+to_wide <- function(sce, dataset_label){
+  meta <- as.data.frame(colData(sce)) |>
+    select(all_of(c(id_col, ct_col, ds_col)))
+  counts <- meta |>
+    count(.data[[id_col]], .data[[ds_col]], .data[[ct_col]], name = "n")
+  wide <- counts |>
+    pivot_wider(names_from = all_of(ct_col), values_from = n, values_fill = 0)
+  count_cols <- setdiff(names(wide), c(id_col, ds_col))
+  wide |>
+    mutate(total_cells = rowSums(across(all_of(count_cols)))) |>
+    mutate(across(all_of(count_cols), ~ .x / total_cells, .names = "{.col}_prop")) |>
+    mutate(dataset = dataset_label)
+}
+```
+
+
+```{r}
+wide_normal <- to_wide(normal, "Normal reference")
+wide_lupus  <- to_wide(lupus,  "Lupus reference")
+wide_sim_n  <- to_wide(sim_n,  "Simulated normal")
+wide_sim_l  <- to_wide(sim_l,  "Simulated lupus")
+
+all_wide <- bind_rows(wide_normal, wide_lupus, wide_sim_n, wide_sim_l)
+
+all_wide <- all_wide %>%
+  mutate(state2 = ifelse(disease_state == "na", "Normal", "Lupus"))
+```
+
+
+```{r}
+## -- Columns to summarize: counts, proportions, total cells
+count_cols <- setdiff(names(all_wide),
+                     c(id_col, "disease_state", "state2", "total_cells",
+                       "dataset",
+                       grep("_prop$", names(all_wide), value = TRUE)))
+prop_cols  <- paste0(count_cols, "_prop")
+extra_cols <- c("total_cells")  # include what you added
+vars       <- c(count_cols, prop_cols, extra_cols)
+
+## -- Median (IQR) renderers
+median_iqr_fmt <- function(x, digits = 1) {
+  x <- as.numeric(x)
+  q <- stats::quantile(x, c(.25,.5,.75), na.rm = TRUE, names = FALSE)
+  sprintf(paste0("%.", digits, "f (%.", digits, "f)"), q[2], q[3] - q[1])
+}
+
+# choose digits by variable type
+digits_for <- function(v) {
+  if (endsWith(v, "_prop")) 3
+  else if (v %in% c("total_cells")) 0
+  else if (v %in% c("age")) 1
+  else 0
+}
+
+# build a summary table: rows = variables, columns = state2 (Normal/Lupus)
+summarize_group <- function(df, group_col, vars) {
+  df[[group_col]] <- as.character(df[[group_col]])   # ensure split key is character
+  split_df <- split(df, df[[group_col]])
+  out <- lapply(split_df, function(d) {
+    sapply(vars, function(v) median_iqr_fmt(d[[v]], digits_for(v)))
+  })
+  res <- as.data.frame(out, check.names = FALSE)
+  tibble::rownames_to_column(res, var = "Variable")
+}
+
+
+excel_tbl <- summarize_group(all_wide, "dataset", vars)
+write.csv(excel_tbl, "Table1.csv")
+```
+
+```{r}
+render_iqr0 <- function(x){
+  x <- as.numeric(x)
+  q <- quantile(x, c(.25, .5, .75), na.rm = TRUE, names = FALSE)
+  c("Median [Q1, Q3]" = sprintf("%.0f [%.0f, %.0f]", q[2], q[1], q[3]))
+}
+
+render_iqr3 <- function(x){
+  x <- as.numeric(x)
+  q <- quantile(x, c(.25, .5, .75), na.rm = TRUE, names = FALSE)
+  c("Median [Q1, Q3]" = sprintf("%.3f [%.3f, %.3f]", q[2], q[1], q[3]))
+}
+
+render_iqr1 <- function(x){
+  x <- as.numeric(x)
+  q <- quantile(x, c(.25, .5, .75), na.rm = TRUE, names = FALSE)
+  c("Median [Q1, Q3]" = sprintf("%.1f [%.1f, %.1f]", q[2], q[1], q[3]))
+}
+
+render_map <- c(
+  setNames(rep(list(render_iqr0), length(count_cols)), count_cols),
+  setNames(rep(list(render_iqr3), length(prop_cols)), prop_cols),
+  setNames(list(render_iqr0), "total_cells"),
+  setNames(list(render_iqr1), "age")
+)
+
+form_state <- as.formula(paste0("~ ", paste(vars, collapse = " + "), " | dataset"))
+table1(form_state, data = all_wide, render.continuous.custom = render_map)
+```
+
+
+```{r}
+form_state <- as.formula("~ age | group")
+table1(form_state, data = age_df, render.continuous.custom = render_map)
+```
+
+
+```{r}
+form_state <- as.formula("~ age | disease_state")
+table1(form_state, data = age_df, render.continuous.custom = render_map)
+```
+
+
+```{r}
+form_state <- as.formula(paste0("~ ", paste(vars, collapse = " + "), " | state2"))
+table1(form_state, data = all_wide, render.continuous.custom = render_map)
+```
+
+
+```{r}
+# assume you already have: all_wide, state2, ct_cols, prop_cols
+count_cols <- ct_cols
+prop_cols  <- paste0(ct_cols, "_prop")
+extra_cols <- c("total_cells", "age")  # include what you added
+vars       <- c(count_cols, prop_cols, extra_cols)
+
+median_iqr_fmt <- function(x, digits = 1) {
+  x <- as.numeric(x)
+  q <- stats::quantile(x, c(.25,.5,.75), na.rm = TRUE, names = FALSE)
+  sprintf(paste0("%.", digits, "f (%.", digits, "f)"), q[2], q[3] - q[1])
+}
+
+# choose digits by variable type
+digits_for <- function(v) {
+  if (endsWith(v, "_prop")) 3
+  else if (v %in% c("total_cells")) 0
+  else if (v %in% c("age")) 1
+  else 0
+}
+
+# build a summary table: rows = variables, columns = state2 (Normal/Lupus)
+summarize_group <- function(df, group_col, vars) {
+  split_df <- split(df, df[[group_col]])
+  out <- lapply(split_df, function(d) {
+    sapply(vars, function(v) median_iqr_fmt(d[[v]], digits_for(v)))
+  })
+  res <- as.data.frame(out, check.names = FALSE)
+  tibble::rownames_to_column(res, var = "Variable")
+}
+
+excel_tbl <- summarize_group(all_wide, "state2", vars)
+
+# Optional nicer labels
+pretty_name <- function(v) {
+  if (endsWith(v, "_prop")) paste0(sub("_prop$", "", v), " (proportion)")
+  else if (v == "total_cells") "Total cells"
+  else if (v == "age") "Age (years)"
+  else paste0(v, " (cells)")
+}
+excel_tbl$Variable <- vapply(excel_tbl$Variable, pretty_name, character(1))
+
+# write to Excel
+write.xlsx(excel_tbl, "table1_overall_by_state.xlsx", rowNames = FALSE)
+```
