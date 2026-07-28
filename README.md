@@ -12,6 +12,8 @@ The study evaluates CIBERSORTx, MuSiC/MuSiC2, BLADE, InstaPrism, DISSECT, and Sc
 
 The repository intentionally excludes raw data, processed intermediate data, trained models, generated results, scheduler logs, and notebook checkpoints. Public data-access instructions, environments, configuration files, and a complete figure/table mapping will be added as the analysis is consolidated.
 
+The currently available software audit is recorded in [environment/SOFTWARE_SETTINGS.md](environment/SOFTWARE_SETTINGS.md).
+
 ## Data sources
 
 - Lupus and healthy-control PBMC scRNA-seq data: GEO [GSE174188](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE174188).
