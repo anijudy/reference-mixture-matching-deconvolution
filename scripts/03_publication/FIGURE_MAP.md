@@ -21,6 +21,15 @@ The Rmd files in this folder generate supplementary tables, not figure panels.
 | Figure 7 | Real bulk Pearson correlation heatmap | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
 | Supplementary Figure 1 | Simulation median Pearson correlation heatmap | `scripts/01_simulation/03_evaluate_results/04_generate_simulation_figures.R` |
 | Supplementary Figure 2 | Real bulk Lin's CCC heatmap | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 3 | Old one-run simulated bulk scatterplot, normal reference and normal mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/normal_ref_normal_mix_deconv_performance.pdf` |
+| Supplementary Figure 4 | Old one-run simulated bulk scatterplot, normal reference and lupus mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/normal_ref_managed_mix_deconv_performance.pdf` |
+| Supplementary Figure 5 | Old one-run simulated bulk scatterplot, lupus reference and lupus mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/managed_ref_managed_mix_deconv_performance.pdf` |
+| Supplementary Figure 6 | Old one-run simulated bulk scatterplot, lupus reference and normal mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/managed_ref_normal_mix_deconv_performance.pdf` |
+| Supplementary Figure 7 | Old one-run simulated bulk scatterplot, combined 20 reference and normal mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined20_ref_normal_mix_deconv_performance.pdf` |
+| Supplementary Figure 8 | Old one-run simulated bulk scatterplot, combined 20 reference and managed/lupus mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined20_ref_managed_mix_deconv_performance.pdf` |
+| Supplementary Figure 9 | Submitted supplement caption says combined 20 reference and lupus mixture; embedded plot content matches the combined 40 reference and normal mixture output | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined40_ref_normal_mix_deconv_performance.pdf` |
+| Supplementary Figure 10 | Old one-run simulated bulk scatterplot, combined 40 reference and normal mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined40_ref_normal_mix_deconv_performance.pdf` |
+| Supplementary Figure 11 | Old one-run simulated bulk scatterplot, combined 40 reference and lupus mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined40_ref_managed_mix_deconv_performance.pdf` |
 | Supplementary Figure 12 | Real bulk estimates-vs-truth scatterplots, normal reference | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
 | Supplementary Figure 13 | Real bulk estimates-vs-truth scatterplots, lupus reference | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
 | Supplementary Figure 14 | Real bulk estimates-vs-truth scatterplots, combined 20 reference | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
@@ -38,11 +47,12 @@ once on a machine that has completed `results_splits/` outputs. That creates
 recreates Figures 2-4 and Supplementary Figure 1 from those cached summaries
 without rerunning simulation or deconvolution.
 
-Supplementary Figures 3-11 are estimates-vs-truth scatterplots from one selected
-completed simulation split. They require split-level deconvolution outputs, not
-the cached cross-split summary RDS files used for Figures 2-4 and Supplementary
-Figure 1. Do not regenerate them on a laptop unless those completed split-level
-outputs are available locally.
+Supplementary Figures 3-11 are estimates-vs-truth scatterplots from an older
+single-run lupus simulation, before the final 10-split design. They are mapped to
+the submitted old-run PDFs under `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods`.
+Those plots should be treated as submitted-output provenance, not as figures
+generated from the final cached 10-split summary RDS files used for Figures 2-4
+and Supplementary Figure 1.
 
 By default, simulation summaries and figures are read from and written to
 `$PROJECT_ROOT/results_splits/Summary`, and real-bulk figures are written to
