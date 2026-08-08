@@ -10,4 +10,4 @@ The first number identifies the published analysis workflow; the second identifi
 - `02_real_bulk/03_evaluate_results/`: compare estimates with flow-cytometry measurements.
 - `03_publication/01_supplementary_tables/`: prepare Supplementary Tables 1 and 2.
 
-Figure-generation scripts will be incorporated after the laptop copy is inventoried.
+- `03_publication/FIGURE_MAP.md`: mapping from published figures to scripts.

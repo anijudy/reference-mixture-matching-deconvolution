@@ -8,9 +8,9 @@ The study evaluates CIBERSORTx, MuSiC/MuSiC2, BLADE, InstaPrism, DISSECT, and Sc
 
 - `scripts/01_simulation/`: 10-split simulation workflow, organized into input preparation, deconvolution, and evaluation stages.
 - `scripts/02_real_bulk/`: Salmon-based real PBMC bulk-data workflow, organized into input preparation, deconvolution, and evaluation stages.
-- `scripts/03_publication/`: publication-output scripts, currently the supplementary tables.
+- `scripts/03_publication/`: publication-output scripts and the figure/script map.
 
-The repository intentionally excludes raw data, processed intermediate data, trained models, generated results, scheduler logs, and notebook checkpoints. Public data-access instructions, environments, configuration files, and a complete figure/table mapping will be added as the analysis is consolidated.
+The repository intentionally excludes raw data, processed intermediate data, trained models, generated results, scheduler logs, and notebook checkpoints. See [scripts/03_publication/FIGURE_MAP.md](scripts/03_publication/FIGURE_MAP.md) for the published figure mapping.
 
 The currently available software audit is recorded in [environment/SOFTWARE_SETTINGS.md](environment/SOFTWARE_SETTINGS.md).
 

@@ -7,7 +7,15 @@ library(ggh4x)
 project_root <- Sys.getenv("PROJECT_ROOT")
 if (!nzchar(project_root)) stop("Set PROJECT_ROOT before running this script.")
 
-source("02_simulation_helpers.R")
+args <- commandArgs(trailingOnly = FALSE)
+script_arg <- grep("^--file=", args, value = TRUE)
+script_dir <- if (length(script_arg) == 1) {
+  dirname(normalizePath(sub("^--file=", "", script_arg)))
+} else {
+  getwd()
+}
+
+source(file.path(script_dir, "02_simulation_helpers.R"))
 
 
 # Output Directory ----------
@@ -26,6 +34,7 @@ split_ids <- sprintf("split%02d", 1:10)
 all_rmse   <- list()
 all_median <- list()
 all_ccc    <- list()
+all_pearson <- list()
 
 
 # Loop Through Splits ----------
@@ -54,6 +63,7 @@ for (split_id in split_ids) {
   rmse_by_patient_all <- results$rmse_by_patient_all
   median_rmse         <- results$median_rmse
   lin_ccc             <- results$lin_ccc
+  pearson_cor         <- results$pearson_cor
 
 
   # Generate Per-Split Figures ----------
@@ -85,7 +95,29 @@ for (split_id in split_ids) {
     filename = file.path(summary_dir,
                          paste0(split_id,
                                 "_F4_CCC.pdf")),
-    plot = plot_ccc_heatmap(lin_ccc),
+    plot = plot_correlation_heatmap(
+      lin_ccc,
+      metric_col = "ccc",
+      min_val = -0.6,
+      max_val = 1.0,
+      metric_name = "Lin's CCC"
+    ),
+    width = 12,
+    height = 8
+  )
+
+  ## Supplementary Figure 1 Pearson heatmap ----------
+  ggsave(
+    filename = file.path(summary_dir,
+                         paste0(split_id,
+                                "_FS1_Pearson.pdf")),
+    plot = plot_correlation_heatmap(
+      pearson_cor,
+      metric_col = "Pearson",
+      min_val = -0.6,
+      max_val = 1.0,
+      metric_name = "Pearson Correlation"
+    ),
     width = 12,
     height = 8
   )
@@ -105,17 +137,19 @@ for (split_id in split_ids) {
   all_ccc[[split_id]] <- lin_ccc %>%
     mutate(Split = split_id)
 
+  ## Pearson correlation ----------
+  all_pearson[[split_id]] <- pearson_cor %>%
+    mutate(Split = split_id)
+
 
   message(split_id, " completed.")
 }
-
-# Unfinished jobs:
-# 1, 3, 4, 7, 8, 9, 10
 
 # Combine Across Splits ----------
 rmse_all_splits   <- bind_rows(all_rmse)
 median_all_splits <- bind_rows(all_median)
 ccc_all_splits    <- bind_rows(all_ccc)
+pearson_all_splits <- bind_rows(all_pearson)
 
 
 # Save Combined Objects ----------
@@ -128,6 +162,8 @@ saveRDS(median_all_splits,
 saveRDS(ccc_all_splits,
         file.path(summary_dir, "ccc_all_splits.rds"))
 
+saveRDS(pearson_all_splits,
+        file.path(summary_dir, "pearson_all_splits.rds"))
 
 message("All splits processed and stored successfully.")
 
@@ -161,13 +197,8 @@ p2 <- ggplot(median_all_splits,
     axis.text.x = element_text(angle = 45, hjust = 1),
     strip.text = element_text(face = "bold"),
 
-    # 🔹 Increase space between panels
     panel.spacing = unit(1.2, "lines"),
-
-    # 🔹 Add borders around each panel
     panel.border = element_rect(color = "black", fill = NA, linewidth = 0.5),
-
-    # 🔹 Give facet strips background
     strip.background = element_rect(fill = "grey90", color = "black"),
 
     legend.position = "none"
@@ -199,13 +230,8 @@ p3_shared <- ggplot(median_all_splits,
     axis.text.x = element_text(angle = 45, hjust = 1),
     strip.text = element_text(face = "bold"),
 
-    # 🔹 Increase space between panels
     panel.spacing = unit(1.2, "lines"),
-
-    # 🔹 Add borders around each panel
     panel.border = element_rect(color = "black", fill = NA, linewidth = 0.5),
-
-    # 🔹 Give facet strips background
     strip.background = element_rect(fill = "grey90", color = "black"),
 
     legend.position = "none"
@@ -226,7 +252,6 @@ p3_free <- ggplot(median_all_splits, aes(x = Match, y = Median_RMSE, fill = Meth
   geom_boxplot(outlier.shape = NA, width = 0.7) +
   geom_jitter(width = 0.15, size = 1, alpha = 0.7) +
 
-  # 🔹 This is the magic function:
   facet_nested(PatientType ~ Method, scales = "free_y", independent = "y") +
 
   labs(x = NULL, y = "Median RMSE") +
@@ -277,7 +302,6 @@ p4 <- ggplot(ccc_median_across_splits,
     mid = "white",
     high = "red"
   ) +
-  # 🔹 Reverse the discrete scale limits
   scale_y_discrete(limits = rev) +
   labs(
     x = NULL,
@@ -292,3 +316,47 @@ p4 <- ggplot(ccc_median_across_splits,
 
 ggsave(paste0(summary_dir, "/F4_Median_CCC_Heatmap.pdf"),
        p4, width = 10, height = 5)
+
+# Supplementary Figure 1 Median Pearson Correlation Heatmap ----------
+pearson_median_across_splits <- pearson_all_splits %>%
+  group_by(Method, Match, CellType, PatientType) %>%
+  summarise(Pearson = median(Pearson, na.rm = TRUE),
+            .groups = "drop")
+
+min_pearson <- -0.6
+max_pearson <- 1.0
+
+p5 <- ggplot(pearson_median_across_splits,
+             aes(x = CellType,
+                 y = Match,
+                 fill = Pearson)) +
+
+  geom_tile() +
+
+  geom_text(aes(label = sprintf("%.2f", Pearson)),
+            size = 3) +
+
+  facet_grid(Method ~ PatientType) +
+
+  scale_fill_gradient2(
+    limits = c(min_pearson, max_pearson),
+    midpoint = (min_pearson + max_pearson) / 2,
+    name = "Median Pearson Correlation",
+    low = "blue",
+    mid = "white",
+    high = "red"
+  ) +
+  scale_y_discrete(limits = rev) +
+  labs(
+    x = NULL,
+    y = NULL
+  ) +
+
+  theme_minimal(base_size = 11) +
+  theme(
+    strip.text = element_text(face = "bold"),
+    panel.grid = element_blank()
+  )
+
+ggsave(paste0(summary_dir, "/FS1_Median_Pearson_Heatmap.pdf"),
+       p5, width = 10, height = 5)
