@@ -21,6 +21,14 @@ The Rmd files in this folder generate supplementary tables, not figure panels.
 | Figure 7 | Real bulk Pearson correlation heatmap | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
 | Supplementary Figure 1 | Simulation median Pearson correlation heatmap | `scripts/01_simulation/03_evaluate_results/04_generate_simulation_figures.R` |
 | Supplementary Figure 2 | Real bulk Lin's CCC heatmap | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 12 | Real bulk estimates-vs-truth scatterplots, normal reference | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 13 | Real bulk estimates-vs-truth scatterplots, lupus reference | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 14 | Real bulk estimates-vs-truth scatterplots, combined 20 reference | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 15 | Real bulk estimates-vs-truth scatterplots, combined 40 reference | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 16 | Real bulk RMSE after rescaling ground-truth proportions to sum to 1 | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 17 | Real bulk RMSE, method-specific y-axis, after rescaling ground-truth proportions to sum to 1 | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 18 | Real bulk Pearson correlation heatmap after rescaling ground-truth proportions to sum to 1 | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
+| Supplementary Figure 19 | Real bulk Lin's CCC heatmap after rescaling ground-truth proportions to sum to 1 | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
 
 Run `scripts/01_simulation/03_evaluate_results/03_summarize_simulation_metrics.R`
 once on a machine that has completed `results_splits/` outputs. That creates
@@ -30,11 +38,23 @@ once on a machine that has completed `results_splits/` outputs. That creates
 recreates Figures 2-4 and Supplementary Figure 1 from those cached summaries
 without rerunning simulation or deconvolution.
 
+Supplementary Figures 3-11 are estimates-vs-truth scatterplots from one selected
+completed simulation split. They require split-level deconvolution outputs, not
+the cached cross-split summary RDS files used for Figures 2-4 and Supplementary
+Figure 1. Do not regenerate them on a laptop unless those completed split-level
+outputs are available locally.
+
 By default, simulation summaries and figures are read from and written to
 `$PROJECT_ROOT/results_splits/Summary`, and real-bulk figures are written to
 `$PROJECT_ROOT/results/Publication_Figures`. Set `SIMULATION_SUMMARY_DIR` to read
 simulation summary RDS files from another directory. Set `FIGURE_OUTPUT_DIR` to
 override figure output directories.
+
+## Main Tables
+
+| Output | Script |
+| --- | --- |
+| Table 2 runtime summary | `scripts/01_simulation/03_evaluate_results/01_summarize_runtime.R` |
 
 ## Supplementary Tables
 
