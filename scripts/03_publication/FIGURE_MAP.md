@@ -60,6 +60,24 @@ By default, simulation summaries and figures are read from and written to
 simulation summary RDS files from another directory. Set `FIGURE_OUTPUT_DIR` to
 override figure output directories.
 
+## Real-Bulk Supplementary Figure Outputs
+
+`scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R`
+generates the following supplementary figure files. If `FIGURE_OUTPUT_DIR` is
+set, they are written there; otherwise they are written to
+`$PROJECT_ROOT/results/Publication_Figures`.
+
+| Output | Generated file |
+| --- | --- |
+| Supplementary Figure 12 | `FS12_RealBulk_Scatterplot_Normal_Ref.png` |
+| Supplementary Figure 13 | `FS13_RealBulk_Scatterplot_Lupus_Ref.png` |
+| Supplementary Figure 14 | `FS14_RealBulk_Scatterplot_Combined20_Ref.png` |
+| Supplementary Figure 15 | `FS15_RealBulk_Scatterplot_Combined40_Ref.png` |
+| Supplementary Figure 16 | `FS16_RealBulk_RMSE_Boxplots.png` |
+| Supplementary Figure 17 | `FS17_RealBulk_RMSE_Boxplots_byMethod.png` |
+| Supplementary Figure 18 | `FS18_RealBulk_Pearson_Heatmap.png` |
+| Supplementary Figure 19 | `FS19_RealBulk_LinsCCC_Heatmap.png` |
+
 ## Main Tables
 
 | Output | Script |
