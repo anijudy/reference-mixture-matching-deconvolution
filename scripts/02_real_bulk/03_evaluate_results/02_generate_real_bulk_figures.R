@@ -18,6 +18,7 @@ dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 method_colors <- RColorBrewer::brewer.pal(7, "Set1")
 reference_folders <- c("managed", "normal", "combined20", "combined40")
+celltype_levels <- c("B", "cDC", "cM", "ncM", "NK", "pDC", "Prolif", "T4", "T8")
 method_levels <- c("CSx S", "CSx NS", "MuSiC", "BLADE",
                    "InstaPrism", "DISSECT", "Scaden")
 
@@ -179,6 +180,7 @@ load_real_bulk_results <- function(rescale_truth = FALSE) {
         Match,
         levels = c("Match", "Mismatch", "Combined 20", "Combined 40")
       ),
+      CellType = factor(CellType, levels = celltype_levels),
       Method = factor(Method, levels = method_levels)
     )
 }
