@@ -253,6 +253,8 @@ pearson_heatmap <- ggplot(
 
 ggsave(file.path(output_dir, "F7_RealBulk_Pearson_Heatmap.pdf"),
        pearson_heatmap, width = 8, height = 6)
+ggsave(file.path(output_dir, "F7_RealBulk_Pearson_Heatmap.png"),
+       pearson_heatmap, bg = "white", dpi = 300, width = 8, height = 6)
 
 lin_ccc <- combined_all %>%
   group_by(Method, Match, CellType) %>%
@@ -287,3 +289,5 @@ ccc_heatmap <- ggplot(
 
 ggsave(file.path(output_dir, "FS2_RealBulk_LinsCCC_Heatmap.pdf"),
        ccc_heatmap, width = 8, height = 6)
+ggsave(file.path(output_dir, "FS2_RealBulk_LinsCCC_Heatmap.png"),
+       ccc_heatmap, bg = "white", dpi = 300, width = 8, height = 6)

@@ -116,6 +116,8 @@ plot_median_heatmap <- function(data,
 
   ggsave(file.path(output_dir, paste0(output_stem, ".pdf")),
          p, width = 10, height = 6)
+  ggsave(file.path(output_dir, paste0(output_stem, ".png")),
+         p, bg = "white", dpi = 300, width = 10, height = 6)
 }
 
 plot_median_heatmap(
