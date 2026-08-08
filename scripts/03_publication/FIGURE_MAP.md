@@ -27,7 +27,7 @@ The Rmd files in this folder generate supplementary tables, not figure panels.
 | Supplementary Figure 6 | Old one-run simulated bulk scatterplot, lupus reference and normal mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/managed_ref_normal_mix_deconv_performance.pdf`; split-01 proxy script: `scripts/01_simulation/03_evaluate_results/05_generate_split_scatterplots.R` |
 | Supplementary Figure 7 | Old one-run simulated bulk scatterplot, combined 20 reference and normal mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined20_ref_normal_mix_deconv_performance.pdf`; split-01 proxy script: `scripts/01_simulation/03_evaluate_results/05_generate_split_scatterplots.R` |
 | Supplementary Figure 8 | Old one-run simulated bulk scatterplot, combined 20 reference and managed/lupus mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined20_ref_managed_mix_deconv_performance.pdf`; split-01 proxy script: `scripts/01_simulation/03_evaluate_results/05_generate_split_scatterplots.R` |
-| Supplementary Figure 9 | Submitted supplement caption says combined 20 reference and lupus mixture; embedded plot content matches the combined 40 reference and normal mixture output | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined40_ref_normal_mix_deconv_performance.pdf`; split-01 proxy script: `scripts/01_simulation/03_evaluate_results/05_generate_split_scatterplots.R` |
+| Supplementary Figure 9 | Accidental duplicate in the submitted supplement: caption says combined 20 reference and lupus mixture, but embedded plot content matches Supplementary Figure 10 | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined40_ref_normal_mix_deconv_performance.pdf`; split-01 proxy script: `scripts/01_simulation/03_evaluate_results/05_generate_split_scatterplots.R` |
 | Supplementary Figure 10 | Old one-run simulated bulk scatterplot, combined 40 reference and normal mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined40_ref_normal_mix_deconv_performance.pdf`; split-01 proxy script: `scripts/01_simulation/03_evaluate_results/05_generate_split_scatterplots.R` |
 | Supplementary Figure 11 | Old one-run simulated bulk scatterplot, combined 40 reference and lupus mixture | Submitted old-run output: `$PROJECT_ROOT/results/Lupus_Summary/V5_6Methods/combined40_ref_managed_mix_deconv_performance.pdf`; split-01 proxy script: `scripts/01_simulation/03_evaluate_results/05_generate_split_scatterplots.R` |
 | Supplementary Figure 12 | Real bulk estimates-vs-truth scatterplots, normal reference | `scripts/02_real_bulk/03_evaluate_results/02_generate_real_bulk_figures.R` |
@@ -62,6 +62,10 @@ The script defaults to `SPLIT_ID=split01`, expects completed outputs under
 `$PROJECT_ROOT/data/lupus_splits/split01/truth/subject_info`, and writes to
 `$PROJECT_ROOT/results_splits/split01/Publication_Figures` unless
 `FIGURE_OUTPUT_DIR` is set.
+
+The submitted Supplementary Figures 9 and 10 are accidental duplicates. The
+split-01 proxy generator preserves that numbering by writing separate FS9 and
+FS10 files for the same combined 40 reference and normal-mixture condition.
 
 By default, simulation summaries and figures are read from and written to
 `$PROJECT_ROOT/results_splits/Summary`, and real-bulk figures are written to
