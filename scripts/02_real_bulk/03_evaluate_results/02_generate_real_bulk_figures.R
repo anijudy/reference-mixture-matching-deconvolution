@@ -6,7 +6,6 @@ library(ggplot2)
 library(ggh4x)
 library(DescTools)
 library(RColorBrewer)
-library(InstaPrism)
 
 project_root <- Sys.getenv("PROJECT_ROOT")
 if (!nzchar(project_root)) stop("Set PROJECT_ROOT before running this script.")
@@ -34,6 +33,18 @@ read_blade <- function(path) {
 read_instaprism <- function(path) {
   res <- readRDS(path)
   t(res@Post.ini.ct@theta)
+}
+
+safe_cor <- function(x, y) {
+  ok <- complete.cases(x, y)
+  if (sum(ok) <= 1 || sd(x[ok]) == 0 || sd(y[ok]) == 0) return(NA_real_)
+  cor(x[ok], y[ok])
+}
+
+safe_ccc <- function(x, y) {
+  ok <- complete.cases(x, y)
+  if (sum(ok) <= 1 || sd(x[ok]) == 0 || sd(y[ok]) == 0) return(NA_real_)
+  tryCatch(CCC(x[ok], y[ok])$rho.c$est, error = function(e) NA_real_)
 }
 
 read_method_results <- function(result_dir,
@@ -195,7 +206,7 @@ free_rmse <- ggplot(
   geom_jitter(width = 0.15, height = 0, size = 1, alpha = 0.7) +
   facet_nested(~ Method, scales = "free_y", independent = "y") +
   labs(x = NULL, y = "RMSE") +
-  theme_minimal(base_size = 12) +
+  theme_minimal() +
   theme(
     axis.text.x = element_text(angle = 45, hjust = 1),
     strip.background = element_rect(fill = "grey90", color = "black"),
@@ -213,7 +224,7 @@ correlation_results <- combined_all %>%
   group_by(Method, Match, CellType) %>%
   summarise(
     n = sum(complete.cases(Truth, Proportion)),
-    r = ifelse(n > 1, cor(Truth, Proportion, use = "complete.obs"), NA_real_),
+    r = safe_cor(Truth, Proportion),
     .groups = "drop"
   )
 
@@ -247,8 +258,7 @@ lin_ccc <- combined_all %>%
   group_by(Method, Match, CellType) %>%
   summarise(
     n = sum(complete.cases(Truth, Proportion)),
-    ccc = tryCatch(CCC(Truth, Proportion)$rho.c$est,
-                   error = function(e) NA_real_),
+    ccc = safe_ccc(Truth, Proportion),
     .groups = "drop"
   )
 

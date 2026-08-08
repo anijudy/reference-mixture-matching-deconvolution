@@ -1,9 +1,11 @@
 # Reference: 250801_RealData.Rmd Section: Convert to Scaden Input
 
-library(here)
+project_root <- Sys.getenv("PROJECT_ROOT")
+if (!nzchar(project_root)) stop("Set PROJECT_ROOT before running this script.")
 
 # Read in data
-raw <- read.table(here("../../data/flowcytometry/hg19/salmon_counts_matrix.tsv"),
+raw <- read.table(file.path(project_root, "data", "flowcytometry", "hg19",
+                            "salmon_counts_matrix.tsv"),
                   check.names = F)
 dim(raw)
 # 32738    12
@@ -23,7 +25,8 @@ dim(raw)
 # the simulated mixture and the reference dataset share the same genes.
 
 # Read in the simulated mixture
-lupus_mix <- read.table(here("../../data/lupus/mixture_scaden.txt"))
+lupus_mix <- read.table(file.path(project_root, "data", "lupus",
+                                  "mixture_scaden.txt"))
 dim(lupus_mix)
 # 30867    80
 
@@ -83,7 +86,8 @@ dim(raw_filled)
 
 write.table(
   raw_filled,
-  file = here("../../data/flowcytometry/hg19/salmon_counts_matrix_scaden.tsv"),
+  file = file.path(project_root, "data", "flowcytometry", "hg19",
+                   "salmon_counts_matrix_scaden.tsv"),
   sep = "\t",
   quote = FALSE,
   col.names = NA

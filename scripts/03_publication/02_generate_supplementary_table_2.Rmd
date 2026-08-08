@@ -22,11 +22,7 @@ if (!nzchar(project_root)) stop("Set PROJECT_ROOT before rendering this document
 - We want to make a Table 1 for N, age, number of cells in different cell types, and cell type proportions.
 - We want to have three columns, overall, scReference and Simulated Mixtures. Each column is separated by Managed and Lupus status.
 
-Reference: 250527_LupusData
-
 However, since we don't care about the original data, we can just leverage the subset h5ad files made for MuSiC.
-
-Copied from 251008_SuppTable2.Rmd.
 
 
 # Data

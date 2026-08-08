@@ -5,21 +5,20 @@
 ## ============================================
 
 library(dplyr)
-library(here)
 
-## -------------------------
-## USER SETTINGS
-## -------------------------
+project_root <- Sys.getenv("PROJECT_ROOT")
+if (!nzchar(project_root)) stop("Set PROJECT_ROOT before running this script.")
+
 N_SPLITS <- 10
 SEEDS   <- 2024 + seq_len(N_SPLITS)
 
-OUT_ROOT <- here("../../data/lupus_splits")
+OUT_ROOT <- file.path(project_root, "data", "lupus_splits")
 dir.create(OUT_ROOT, recursive = TRUE, showWarnings = FALSE)
 
 ## -------------------------
 ## LOAD SUBJECT METADATA
 ## -------------------------
-sample_info <- read.csv(here("../../data/lupus/lupus_subset.csv"))
+sample_info <- read.csv(file.path(project_root, "data", "lupus", "lupus_subset.csv"))
 
 sample_info <- sample_info %>%
   filter(B != 0) %>%
@@ -38,7 +37,7 @@ stopifnot(nrow(normal_samples)  >= 60)
 ## -------------------------
 ## LOAD CELL METADATA
 ## -------------------------
-cell_meta <- read.csv(here("../../data/lupus/cell_metadata.csv"))
+cell_meta <- read.csv(file.path(project_root, "data", "lupus", "cell_metadata.csv"))
 
 cell_meta <- cell_meta %>%
   mutate(age = as.numeric(substr(development_stage, 1, 2))) %>%
