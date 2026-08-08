@@ -169,7 +169,7 @@ message("All splits processed and stored successfully.")
 
 # Figure 2 Split-Level Median RMSE ----------
 p2 <- ggplot(median_all_splits,
-             aes(x = Method,
+             aes(x = Match,
                  y = Median_RMSE,
                  fill = Method)) +
 
@@ -180,11 +180,12 @@ p2 <- ggplot(median_all_splits,
 
   geom_jitter(
     width = 0.15,
+    height = 0,
     size = 1,
     alpha = 0.7
   ) +
 
-  facet_grid(PatientType ~ Match) +
+  facet_grid(PatientType ~ Method) +
 
   labs(
     x = NULL,
@@ -213,13 +214,21 @@ ggsave(paste0(summary_dir, "/F2_Median_RMSE_Boxplots.pdf"),
        width = 8,
        height = 6)
 
+ggsave(paste0(summary_dir, "/F2_Median_RMSE_Boxplots.png"),
+       p2,
+       bg = "white", dpi = 300,
+       width = 8,
+       height = 6)
+
 # Figure 3 Split-Level Median RMSE (by Method) ----------
 p3_shared <- ggplot(median_all_splits,
              aes(x = Match,
                  y = Median_RMSE,
                  fill = Method)) +
   geom_boxplot(outlier.shape = NA, width = 0.7) +
-  geom_jitter(width = 0.15, size = 1, alpha = 0.7) +
+  geom_jitter(width = 0.15,
+              height = 0,
+              size = 1, alpha = 0.7) +
   facet_grid(PatientType ~ Method) +
   labs(
     x = NULL,
@@ -250,7 +259,9 @@ ggsave(paste0(summary_dir, "/F3_a_Median_RMSE_Boxplots_byMethod.pdf"),
 
 p3_free <- ggplot(median_all_splits, aes(x = Match, y = Median_RMSE, fill = Method)) +
   geom_boxplot(outlier.shape = NA, width = 0.7) +
-  geom_jitter(width = 0.15, size = 1, alpha = 0.7) +
+  geom_jitter(width = 0.15,
+              height = 0,
+              size = 1, alpha = 0.7) +
 
   facet_nested(PatientType ~ Method, scales = "free_y", independent = "y") +
 
@@ -268,6 +279,12 @@ p3_free <- ggplot(median_all_splits, aes(x = Match, y = Median_RMSE, fill = Meth
 
 ggsave(paste0(summary_dir, "/F3_b_Median_RMSE_Boxplots_byMethod.pdf"),
        p3_free,
+       width = 8,
+       height = 6)
+
+ggsave(paste0(summary_dir, "/F3_b_Median_RMSE_Boxplots_byMethod.png"),
+       p3_free,
+       bg = "white", dpi = 300,
        width = 8,
        height = 6)
 
@@ -315,7 +332,7 @@ p4 <- ggplot(ccc_median_across_splits,
   )
 
 ggsave(paste0(summary_dir, "/F4_Median_CCC_Heatmap.pdf"),
-       p4, width = 10, height = 5)
+       p4, width = 10, height = 6)
 
 # Supplementary Figure 1 Median Pearson Correlation Heatmap ----------
 pearson_median_across_splits <- pearson_all_splits %>%
@@ -359,4 +376,4 @@ p5 <- ggplot(pearson_median_across_splits,
   )
 
 ggsave(paste0(summary_dir, "/FS1_Median_Pearson_Heatmap.pdf"),
-       p5, width = 10, height = 5)
+       p5, width = 10, height = 6)

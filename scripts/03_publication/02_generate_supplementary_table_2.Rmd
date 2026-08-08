@@ -1,5 +1,5 @@
 ---
-title: "Supp Table 1"
+title: "Supp Table 2"
 output: html_document
 date: "2025-10-08"
 ---
@@ -12,7 +12,9 @@ library(tidyr)
 library(stringr)
 library(table1)
 library(openxlsx)
-library(here)
+
+project_root <- Sys.getenv("PROJECT_ROOT")
+if (!nzchar(project_root)) stop("Set PROJECT_ROOT before rendering this document.")
 ```
 
 # Goal
@@ -30,7 +32,7 @@ Copied from 251008_SuppTable2.Rmd.
 # Data
 
 ```{r}
-sample_info <- read.csv(here("../../data/lupus/lupus_subset.csv"))
+sample_info <- read.csv(file.path(project_root, "data", "lupus", "lupus_subset.csv"))
 
 sample_info <- sample_info %>%
   filter(B != 0) %>%
@@ -193,4 +195,3 @@ colnames(final_table) <- c(
 ```{r}
 write.csv(final_table, "Final_SuppTable2.csv")
 ```
-
