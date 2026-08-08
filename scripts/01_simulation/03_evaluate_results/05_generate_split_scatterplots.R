@@ -19,6 +19,15 @@ dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 celltype_levels <- c("B", "cDC", "cM", "ncM", "NK", "pDC", "Prolif", "T4", "T8")
 method_levels <- c("CSx S", "CSx NS", "MuSiC2", "BLADE", "InstaPrism", "DISSECT", "Scaden")
+method_tag_labels <- c(
+  "A. CSx S-mode",
+  "B. CSx No S-mode",
+  "C. MuSiC2",
+  "D. BLADE",
+  "E. InstaPrism",
+  "F. DISSECT",
+  "G. Scaden"
+)
 reference_levels <- c("Normal", "Managed", "Combined 20", "Combined 40")
 reference_folders <- c("managed", "normal", "combined20", "combined40")
 
@@ -206,12 +215,12 @@ safe_ccc <- function(x, y) {
   tryCatch(CCC(x[ok], y[ok])$rho.c$est, error = function(e) NA_real_)
 }
 
-plot_reference_mixture_scatter <- function(results, reference_level, patient_type) {
-  df <- results %>%
-    filter(Reference == reference_level, PatientType == patient_type)
+plot_method_scatter <- function(df, method_level) {
+  df_method <- df %>%
+    filter(Method == method_level)
 
-  metrics <- df %>%
-    group_by(Method, CellType) %>%
+  metrics <- df_method %>%
+    group_by(CellType) %>%
     summarise(
       RMSE = sqrt(mean((Proportion - Truth)^2, na.rm = TRUE)),
       Cor = safe_cor(Truth, Proportion),
@@ -228,7 +237,7 @@ plot_reference_mixture_scatter <- function(results, reference_level, patient_typ
       )
     )
 
-  ggplot(df, aes(Truth, Proportion)) +
+  ggplot(df_method, aes(Truth, Proportion)) +
     geom_abline(slope = 1, intercept = 0, linetype = "dotted", color = "red", alpha = 0.7) +
     geom_point(size = 0.8, alpha = 0.8) +
     geom_text(
@@ -239,12 +248,29 @@ plot_reference_mixture_scatter <- function(results, reference_level, patient_typ
       size = 2.1,
       inherit.aes = FALSE
     ) +
-    facet_grid(Method ~ CellType, scales = "free") +
-    labs(x = "true fraction", y = "estimated") +
+    facet_grid(~ CellType, scales = "free") +
+    labs(x = "true fraction", y = "estimates") +
     theme_bw(base_size = 10) +
     theme(
       strip.text = element_text(face = "bold"),
       panel.grid.minor = element_blank()
+    )
+}
+
+plot_reference_mixture_scatter <- function(results, reference_level, patient_type) {
+  df <- results %>%
+    filter(Reference == reference_level, PatientType == patient_type)
+
+  lapply(method_levels, function(method_level) {
+    plot_method_scatter(df, method_level)
+  }) %>%
+    wrap_plots(ncol = 1) +
+    plot_annotation(
+      tag_levels = list(method_tag_labels),
+      theme = theme(
+        plot.tag = element_text(size = 10, face = "plain"),
+        plot.tag.position = c(0, 1)
+      )
     )
 }
 
