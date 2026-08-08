@@ -394,7 +394,7 @@ scaled_results <- load_real_bulk_results(rescale_truth = TRUE)
 scaled_rmse <- calc_rmse_by_patient(scaled_results)
 
 save_publication_plot(
-  plot_rmse_by_match(scaled_rmse),
+  plot_shared_rmse(scaled_rmse),
   "FS16_RealBulk_RMSE_Boxplots",
   width = 8,
   height = 3
